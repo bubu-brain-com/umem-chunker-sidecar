@@ -1,0 +1,44 @@
+name: Windows and Android QA builds
+on:
+  push:
+    branches: [qa/windows-android-20261219]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo build --manifest-path Cargo.toml --release --locked
+      - name: Record Windows checksum
+        shell: pwsh
+        run: Get-FileHash target/release/umem-chunker-sidecar.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: umem-chunker-sidecar-windows-x86_64
+          path: target/release/umem-chunker-sidecar.exe
+          if-no-files-found: error
+          retention-days: 3
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build aarch64 for Android with the runner NDK
+        run: |
+          rustup target add aarch64-linux-android
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          test -x "$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER"
+          cargo build --manifest-path Cargo.toml --target aarch64-linux-android --release --locked
+          sha256sum target/aarch64-linux-android/release/umem-chunker-sidecar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: umem-chunker-sidecar-android-aarch64
+          path: target/aarch64-linux-android/release/umem-chunker-sidecar
+          if-no-files-found: error
+          retention-days: 3
