@@ -1,0 +1,21 @@
+[Unit]
+Description=Split incoming messages into focused, configurable chunks before writing them to a memory kernel.
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/umem-chunker-sidecar
+Environment=SIDECAR_KERNEL_URL=http://127.0.0.1:18791
+Environment=SIDECAR_LISTEN=127.0.0.1:28793
+Environment=SIDECAR_CHUNK_CHARS=300
+Environment=SIDECAR_MIN_CHUNK=40
+# Optional overrides in the environment file include SIDECAR_CHUNK_TIERS and SIDECAR_CHUNK_DEFAULT_TIER.
+# Set SIDECAR_TENANT and SIDECAR_KERNEL_TOKEN in the private file below.
+EnvironmentFile=%h/.config/umem-chunker-sidecar.env
+UMask=0077
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

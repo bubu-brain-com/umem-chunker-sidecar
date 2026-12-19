@@ -1,0 +1,17 @@
+[package]
+name = "umem-chunker-sidecar"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Split incoming messages into focused, configurable chunks before writing them to a memory kernel."
+repository = "https://github.com/bubu-brain-com/umem-chunker-sidecar"
+publish = false
+
+[dependencies]
+tiny_http = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+minreq = { version = "2", features = ["json-using-serde"] }
+
+[profile.release]
+opt-level = 3
